@@ -1,0 +1,19 @@
+name: Proposer une évolution
+description: Nouvelle fonctionnalité ou amélioration
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: contexte
+    attributes:
+      label: Contexte et besoin
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Proposition
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d'acceptation
+      placeholder: "- [ ] ..."
