@@ -1,16 +1,16 @@
-iOSlists1.4 – IPAList.txt
+iOSlists1.4 v1.4.1 – IPAList.txt
 Généré le : 2026-12-08
-Format : Dossier | Nom du fichier | Taille (octets) | SHA-256
-==========================================================
+Format : Dossier | Fichier | Nom | Bundle ID | Version (build) | iOS min | Archs | iOS 11+ | Chiffrement | Taille | SHA-256
+======================================================================
 
 [iOS_3.0]
-iOS_3.0 | NomApp_1.0.ipa | 0 | <sha256>
+iOS_3.0 | NomApp_1.0.ipa | NomApp | com.exemple.nomapp | 1.0 (1) | 3.0 | armv6 | non | Déchiffrée | 0 | <sha256>
 
 [iOS_6.0]
-iOS_6.0 | NomApp_2.1.ipa | 0 | <sha256>
+iOS_6.0 | NomApp_2.1.ipa | NomApp | com.exemple.nomapp | 2.1 (21) | 6.0 | armv7,armv7s | non | Déchiffrée | 0 | <sha256>
 
 [PossiblyBroken]
-PossiblyBroken | NomApp_0.9.ipa | 0 | <sha256>
+PossiblyBroken | NomApp_0.9.ipa | ? | ? | ? (?) | ? | ? | ? | Inconnu | 0 | <sha256>
 
-==========================================================
-Total : 0 IPA
+======================================================================
+Total : 3 IPA (1 illisibles, 0 pointeurs LFS non résolus, 0 chiffrées)
