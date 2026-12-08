@@ -1,14 +1,20 @@
 # iOSlists1.4
-
+* **v1.4.1**
 > Index technique de la collection d'IPA du projet **iPhoneOS Obscura**, avec génération automatisée des métadonnées.
 
 ![Version](https://img.shields.io/badge/version-1.4.1-blue)
 ![Statut](https://img.shields.io/badge/statut-WIP-orange)
+
+---
+
 ![Plateforme](https://img.shields.io/badge/plateforme-iOS%20legacy-green)
 ![Python](https://img.shields.io/badge/python-3.8%2B-green)
 ![Git LFS](https://img.shields.io/badge/Git%20LFS-activé-green)
 ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-lightgrey)
-![Licence](https://img.shields.io/badge/licence-personnelle-lightgrey)
+
+---
+
+![Licence](https://img.shields.io/badge/licence-personnelle-lightgreen)
 
 ---
 
