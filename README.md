@@ -2,6 +2,7 @@
 * **v1.4.1**
 
 [![Tests](https://github.com/teremuhamblin/iOSlists1.4/actions/workflows/tests.yml/badge.svg)](https://github.com/teremuhamblin/iOSlists1.4/actions/workflows/tests.yml)
+[![Générer IPAList](https://github.com/teremuhamblin/iOSlists1.4/actions/workflows/ipalist.yml/badge.svg)](https://github.com/teremuhamblin/iOSlists1.4/actions/workflows/ipalist.yml)
 
 > Index technique de la collection d'IPA du projet **iPhoneOS Obscura**, avec génération automatisée des métadonnées.
 
