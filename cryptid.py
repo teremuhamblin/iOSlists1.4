@@ -1,3 +1,9 @@
+#!/usr/bin/env python3
+"""iOSlists1.4 - make_ipalist.py (v1.4.1)
+
+Génère IPAList.txt, IPAList.json et IPAEncrypted.txt.
+Python 3.8+, bibliothèque standard uniquement.
+"""
 import hashlib
 import json
 import plistlib
@@ -6,7 +12,9 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
+VERSION = "1.4.1"
 racine = Path(".")
+LFS_ENTETE = b"version https://git-lfs.github.com/spec/v1"
 
 CPU = {
     (7, None): "i386",
@@ -14,16 +22,27 @@ CPU = {
     (12, 6): "armv6", (12, 9): "armv7", (12, 11): "armv7s",
     (12, 7): "armv5", (12, 10): "armv7f", (12, 12): "armv7k",
     (0x0100000C, 0): "arm64", (0x0100000C, 1): "arm64v8", (0x0100000C, 2): "arm64e",
+    (0x0200000C, None): "arm64_32",
 }
 LC_ENCRYPTION_INFO, LC_ENCRYPTION_INFO_64 = 0x21, 0x2C
+
 
 def nom_cpu(cputype, subtype):
     sub = subtype & 0x00FFFFFF
     return CPU.get((cputype, sub)) or CPU.get((cputype, None)) or f"cpu{cputype}/{sub}"
 
+
+def est_pointeur_lfs(chemin):
+    try:
+        with open(chemin, "rb") as f:
+            return f.read(len(LFS_ENTETE)) == LFS_ENTETE
+    except OSError:
+        return False
+
+
 def lire_slice(data, off):
     """Analyse une slice Mach-O ; retourne (arch, cryptid) ou None."""
-    if off + 28 > len(data):
+    if off < 0 or off + 28 > len(data):
         return None
     magic = struct.unpack_from("<I", data, off)[0]
     table = {0xFEEDFACE: ("<", 28), 0xFEEDFACF: ("<", 32),
@@ -31,6 +50,8 @@ def lire_slice(data, off):
     if magic not in table:
         return None
     e, taille_en_tete = table[magic]
+    if off + taille_en_tete > len(data):
+        return None
     cputype, subtype, _ft, ncmds, _sz, _fl = struct.unpack_from(e + "6I", data, off + 4)
     arch = nom_cpu(cputype, subtype)
     p = off + taille_en_tete
@@ -41,11 +62,12 @@ def lire_slice(data, off):
         cmd, cmdsize = struct.unpack_from(e + "2I", data, p)
         if cmdsize < 8:
             break
-        if cmd in (LC_ENCRYPTION_INFO, LC_ENCRYPTION_INFO_64):
+        if cmd in (LC_ENCRYPTION_INFO, LC_ENCRYPTION_INFO_64) and p + 20 <= len(data):
             _off, _size, cryptid = struct.unpack_from(e + "3I", data, p + 8)
             break
         p += cmdsize
     return arch, cryptid
+
 
 def analyser_macho(data):
     """Retourne la liste des slices [(arch, cryptid)] ou None."""
@@ -56,18 +78,24 @@ def analyser_macho(data):
         n = struct.unpack_from(">I", data, 4)[0]
         if n == 0 or n > 30:
             return None
+        est64 = magic == b"\xca\xfe\xba\xbf"
+        pas = 32 if est64 else 20
         slices = []
         for i in range(n):
-            if magic == b"\xca\xfe\xba\xbe":
-                _, _, off, _, _ = struct.unpack_from(">2i3I", data, 8 + i * 20)
+            pos = 8 + i * pas
+            if pos + pas > len(data):
+                break
+            if est64:
+                _, _, off, _, _, _ = struct.unpack_from(">2iQQII", data, pos)
             else:
-                _, _, off, _, _, _ = struct.unpack_from(">2iQQII", data, 8 + i * 32)
+                _, _, off, _, _ = struct.unpack_from(">2i3I", data, pos)
             s = lire_slice(data, off)
             if s:
                 slices.append(s)
         return slices or None
     s = lire_slice(data, 0)
     return [s] if s else None
+
 
 def statut_chiffrement(slices):
     if slices is None:
@@ -79,6 +107,7 @@ def statut_chiffrement(slices):
         return "Sans chiffrement"
     return "Déchiffrée"
 
+
 def sha256(chemin):
     h = hashlib.sha256()
     with open(chemin, "rb") as f:
@@ -86,10 +115,15 @@ def sha256(chemin):
             h.update(bloc)
     return h.hexdigest()
 
+
 def analyser_ipa(chemin):
     res = {"nom": "?", "bundle_id": "?", "version": "?", "build": "?",
            "ios_min": "?", "archs": [], "chiffrement": "Inconnu",
-           "compatible_ios11": None, "erreur": None}
+           "compatible_ios11": None, "lfs_non_resolu": False, "erreur": None}
+    if est_pointeur_lfs(chemin):
+        res["lfs_non_resolu"] = True
+        res["erreur"] = "Pointeur LFS non résolu (git lfs pull)"
+        return res
     try:
         with zipfile.ZipFile(chemin) as z:
             plists = [n for n in z.namelist()
@@ -117,17 +151,19 @@ def analyser_ipa(chemin):
                 res["archs"] = sorted({a for a, _ in slices})
                 res["compatible_ios11"] = any(a.startswith("arm64") for a in res["archs"])
     except (zipfile.BadZipFile, plistlib.InvalidFileException, KeyError,
-            struct.error, OSError, ValueError) as ex:
+            struct.error, OSError, ValueError, MemoryError) as ex:
         res["erreur"] = f"{type(ex).__name__}: {ex}"
     return res
 
+
 lignes = [
-    "iOSlists1.4 – IPAList.txt",
+    f"iOSlists1.4 v{VERSION} – IPAList.txt",
     f"Généré le : {date.today()}",
     "Format : Dossier | Fichier | Nom | Bundle ID | Version (build) | iOS min | Archs | iOS 11+ | Chiffrement | Taille | SHA-256",
     "=" * 80,
 ]
-export, total, chiffrees, erreurs = [], 0, 0, 0
+export, chemins_chiffrees = [], []
+total = chiffrees = erreurs = pointeurs = 0
 
 for dossier in sorted(p for p in racine.iterdir() if p.is_dir() and not p.name.startswith(".")):
     ipas = sorted(dossier.rglob("*.ipa"))
@@ -146,13 +182,19 @@ for dossier in sorted(p for p in racine.iterdir() if p.is_dir() and not p.name.s
         export.append({"dossier": dossier.name, "fichier": ipa.name,
                        "taille": taille, "sha256": h, **m})
         total += 1
-        chiffrees += m["chiffrement"] == "CHIFFRÉE"
+        if m["chiffrement"] == "CHIFFRÉE":
+            chiffrees += 1
+            chemins_chiffrees.append(ipa.as_posix())
         erreurs += m["erreur"] is not None
+        pointeurs += m["lfs_non_resolu"]
 
 lignes += ["", "=" * 80,
-           f"Total : {total} IPA | {chiffrees} chiffrée(s) | {erreurs} erreur(s) d'analyse"]
-Path("IPAList.txt").write_text("\n".join(lignes), encoding="utf-8")
+           f"Total : {total} IPA | {chiffrees} chiffrée(s) | {erreurs} erreur(s) d'analyse "
+           f"| {pointeurs} pointeur(s) LFS non résolu(s)"]
+if pointeurs:
+    lignes.append("Astuce : lancez `git lfs pull` pour récupérer les IPA manquantes.")
+
+Path("IPAList.txt").write_text("\n".join(lignes) + "\n", encoding="utf-8")
 Path("IPAList.json").write_text(json.dumps(export, ensure_ascii=False, indent=2), encoding="utf-8")
 Path("IPAEncrypted.txt").write_text(
-    "\n".join(f"{e['dossier']}/{e['fichier']}" for e in export if e["chiffrement"] == "CHIFFRÉE"),
-    encoding="utf-8")
+    "\n".join(chemins_chiffrees) + ("\n" if chemins_chiffrees else ""), encoding="utf-8")
