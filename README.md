@@ -1,22 +1,14 @@
-# iOSlists1.4.1
+# iOSlists1.4
 
 > Index technique de la collection d'IPA du projet **iPhoneOS Obscura**, avec génération automatisée des métadonnées.
 
----
-
-![Version](https://img.shields.io/badge/version-1.4.1-orange)
+![Version](https://img.shields.io/badge/version-1.4.1-blue)
 ![Statut](https://img.shields.io/badge/statut-WIP-orange)
-
----
-
 ![Plateforme](https://img.shields.io/badge/plateforme-iOS%20legacy-green)
-![Python](https://img.shields.io/badge/python-3.12-green)
+![Python](https://img.shields.io/badge/python-3.8%2B-green)
 ![Git LFS](https://img.shields.io/badge/Git%20LFS-activé-green)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-green)
-
----
-
-![Licence](https://img.shields.io/badge/licence-personnelle-lightred)
+![CI](https://img.shields.io/badge/CI-GitHub%20Actions-lightgrey)
+![Licence](https://img.shields.io/badge/licence-personnelle-lightgrey)
 
 ---
 
@@ -28,6 +20,7 @@
 - [Git LFS](#git-lfs)
 - [Génération de l'index](#génération-de-lindex)
 - [Format des données](#format-des-données)
+- [Tests](#tests)
 - [Intégration continue](#intégration-continue)
 - [Notes importantes](#notes-importantes)
 - [Dépannage](#dépannage)
@@ -48,28 +41,31 @@ Ce dépôt fournit l'index de la collection (en cours de constitution) et l'outi
 
 ## Nouveautés de la v1.4.1
 
-- Suivi des `*.ipa` par **Git LFS** (`.gitattributes`).
-- Détection des **pointeurs LFS non résolus** dans `make_ipalist.py` (état `Inconnu`).
-- Workflow CI : `actions/checkout` avec `lfs: true` et vérification des objets LFS.
-- Commit automatique contrôlé : aucune IPA ajoutée hors LFS.
-- Documentation LFS : installation, contribution, quotas, migration de l'historique.
+- Suivi des `*.ipa` par **Git LFS** et détection des pointeurs non résolus.
+- Tests unitaires et workflow `tests.yml` (Python 3.8 et 3.12).
+- CI : vérification LFS, garde-fou hors LFS, concurrence en file d'attente, commit/push avec nouvelles tentatives.
+- Documentation : `CONTRIBUTING.md`, `CHANGELOG.md`, modèles d'issues et de pull request.
 
 ## Structure du dépôt
 
 ```text
 iOSlists1.4/
 ├── .github/
-│   ├── workflows/ipalist.yml       # Workflow CI (LFS activé)
-│   ├── ISSUE_TEMPLATE/             # Modèles d'issues
-│   └── PULL_REQUEST_TEMPLATE.md    # Modèle de pull request
-├── .gitattributes                  # Règles Git LFS (*.ipa)
+│   ├── workflows/
+│   │   ├── ipalist.yml             # Génération de l'index
+│   │   └── tests.yml               # Tests unitaires
+│   ├── ISSUE_TEMPLATE/             # bug.yml, feature.yml, config.yml
+│   └── PULL_REQUEST_TEMPLATE.md
+├── tests/test_make_ipalist.py      # Tests
+├── .gitattributes                  # Règles Git LFS
+├── .gitignore
 ├── make_ipalist.py                 # Générateur d'index
 ├── IPAList.txt                     # Index lisible
 ├── IPAList.json                    # Index exploitable par script
 ├── IPAEncrypted.txt                # IPA détectées comme chiffrées
-├── CHANGELOG.md                    # Historique des versions
-├── CONTRIBUTING.md                 # Guide de contribution
-├── Project Contributors.txt        # Contributeurs
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── Project Contributors.txt
 ├── LICENSE
 └── README.md
 ```
@@ -78,15 +74,7 @@ Les IPA sont classées par dossier selon la version minimale d'iOS (par exemple 
 
 ## Git LFS
 
-GitHub refuse les fichiers de plus de 100 Mo. Tous les fichiers `.ipa` sont donc suivis par **Git LFS**.
-
-Règle dans `.gitattributes` :
-
-```text
-*.ipa filter=lfs diff=lfs merge=lfs -text
-```
-
-Installation et récupération :
+GitHub refuse les fichiers de plus de 100 Mo. Tous les `.ipa` sont donc suivis par **Git LFS** (règle dans `.gitattributes`).
 
 ```bash
 git lfs install
@@ -97,31 +85,30 @@ git lfs pull
 Ajout d'une IPA :
 
 ```bash
-git lfs install
 git add iOS_6.0/MonApp.ipa
-git lfs ls-files        # vérifier que le fichier est suivi par LFS
+git lfs ls-files        # vérifier le suivi LFS
 git commit -m "Ajout MonApp"
 git push
 ```
 
-Migration de l'historique existant (réécrit les commits : prévenez les contributeurs, qui doivent re-cloner) :
+Migration d'un historique existant (réécrit les commits : les contributeurs doivent re-cloner) :
 
 ```bash
 git lfs migrate import --include="*.ipa" --everything
 git push --force-with-lease --all
 ```
 
-> **Quotas** : les comptes gratuits ont un stockage et une bande passante LFS limités, et chaque exécution de la CI télécharge les objets. Si le quota est atteint, n'hébergez ici que l'index et le script, avec un hébergement externe pour les IPA.
+> **Quotas** : le stockage et la bande passante LFS sont limités selon le compte, et chaque exécution de la CI télécharge les objets. En cas de dépassement, n'hébergez ici que l'index et le script.
 
 ## Génération de l'index
 
-Prérequis : Python 3.8 ou supérieur. Le script n'utilise que la bibliothèque standard.
+Prérequis : Python 3.8 ou supérieur, bibliothèque standard uniquement.
 
 ```bash
 python make_ipalist.py
 ```
 
-Placez le script à la racine de l'archive. Il parcourt chaque dossier, analyse les fichiers `.ipa` et produit trois fichiers. Un pointeur LFS non résolu (objet non téléchargé) est signalé `Inconnu` sans interrompre le traitement.
+Placez le script à la racine de l'archive. Il parcourt chaque dossier, analyse les fichiers `.ipa` et produit trois fichiers. Un pointeur LFS non résolu est signalé `Inconnu` sans interrompre le traitement.
 
 | Fichier | Contenu |
 |---|---|
@@ -139,10 +126,10 @@ Dossier | Fichier | Nom | Bundle ID | Version (build) | iOS min | Archs | iOS 11
 
 | Colonne | Source | Remarque |
 |---|---|---|
-| Nom, Bundle ID, Version | `Info.plist` | `CFBundleDisplayName`, `CFBundleIdentifier`, `CFBundleShortVersionString` |
+| Nom, Bundle ID, Version | `Info.plist` | `CFBundleDisplayName` (ou `CFBundleName`), `CFBundleIdentifier`, `CFBundleShortVersionString` |
 | iOS min | `MinimumOSVersion` | « ? » si la clé est absente (anciennes IPA) |
-| Archs | En-tête Mach-O | Lecture de toutes les slices des binaires universels |
-| iOS 11+ | Archs | « oui » si au moins une slice est arm64 |
+| Archs | En-tête Mach-O | Toutes les slices des binaires universels |
+| iOS 11+ | Archs | « oui » si au moins une slice est arm64 (`arm64_32` inclus) |
 | Chiffrement | `LC_ENCRYPTION_INFO(_64)` | Voir ci-dessous |
 
 ### États de chiffrement
@@ -154,23 +141,22 @@ Dossier | Fichier | Nom | Bundle ID | Version (build) | iOS min | Archs | iOS 11
 | `Sans chiffrement` | Aucune commande de chiffrement dans le binaire |
 | `Inconnu` | Binaire illisible, archive invalide ou pointeur LFS non résolu |
 
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Les tests utilisent des IPA synthétiques : Mach-O 32 et 64 bits, binaires universels, `cryptid` à 0 et à 1, ZIP corrompu, pointeur LFS, binaire tronqué.
+
 ## Intégration continue
 
-Le workflow [`ipalist.yml`](.github/workflows/ipalist.yml) régénère l'index dans trois cas :
+Deux workflows sont fournis.
 
-- à chaque push qui modifie des `.ipa` ou le script ;
-- chaque lundi à 06:00 UTC ;
-- à la demande (`workflow_dispatch`).
+- [`ipalist.yml`](.github/workflows/ipalist.yml) régénère l'index à chaque push modifiant des `.ipa`, `.gitattributes` ou le script, chaque lundi à 06:00 UTC, et à la demande (`workflow_dispatch`). Il récupère les objets LFS, refuse toute IPA hors LFS, publie les artefacts, puis commit et pousse les index modifiés (3 essais). Les exécutions sont mises en file d'attente, sans annulation.
+- [`tests.yml`](.github/workflows/tests.yml) lance les tests sur Python 3.8 et 3.12.
 
-Il récupère les objets LFS (`lfs: true`), publie les fichiers générés comme artefacts et les commit automatiquement s'ils ont changé, sans jamais ajouter d'IPA hors LFS.
-
-Extrait de configuration :
-
-```yaml
-- uses: actions/checkout@v4
-  with:
-    lfs: true
-```
+> Si `main` est protégée, autorisez `github-actions[bot]` à contourner la protection pour le commit automatique.
 
 ## Notes importantes
 
@@ -178,7 +164,7 @@ Extrait de configuration :
 - **32 bits** : iOS 11 et versions ultérieures ne peuvent ni installer ni exécuter d'applications 32 bits.
 - **PossiblyBroken** : aucun test n'a été effectué. Si l'application ne fonctionne pas, il n'y a probablement aucune solution.
 - **Déchiffrement** : la plupart des IPA sont déchiffrées, mais toutes n'ont pas été testées.
-- **Limites de l'analyse** : le script charge le binaire en mémoire, et une IPA corrompue est signalée comme `Inconnu`.
+- **Limites de l'analyse** : le script charge le binaire en mémoire, et une IPA corrompue est signalée `Inconnu`.
 - **Git LFS** : soumis aux quotas du compte GitHub.
 
 ## Dépannage
@@ -193,22 +179,22 @@ Pour une application **iOS 6 ou antérieure**, vous pouvez la déchiffrer sans l
 2. Déchiffrez l'application avec **Clutch**. Suivez la section iOS 6 du [guide de dump](https://www.reddit.com/r/LegacyJailbreak/wiki/guides/crackingapps).
 3. Supprimez l'application d'origine, puis installez l'IPA générée.
 
-### IPA marquée `Inconnu` (pointeur LFS)
+### IPA marquée `Inconnu`
 
-Le fichier est un pointeur LFS non résolu. Lancez `git lfs pull`, puis régénérez l'index.
+Si le fichier est un pointeur LFS, lancez `git lfs pull` puis régénérez l'index. Sinon, l'archive est corrompue ou son `Info.plist` est introuvable.
 
 ## Contribuer
 
-Le projet repose sur des scripts de scraping, une collecte manuelle sur d'anciens forums et hébergeurs de fichiers, et des centaines de contributions d'utilisateurs. Consultez [CONTRIBUTING.md](./CONTRIBUTING.md), puis rejoignez le [Discord](https://discord.gg/Y4WdVpZn9P) pour obtenir de l'aide.
+Consultez [CONTRIBUTING.md](./CONTRIBUTING.md), puis rejoignez le [Discord](https://discord.gg/Y4WdVpZn9P) pour obtenir de l'aide. Le projet repose sur des scripts de scraping, une collecte manuelle sur d'anciens forums et hébergeurs de fichiers, et des centaines de contributions d'utilisateurs.
 
 Un grand merci à la communauté **r/LegacyJailbreak** pour son aide.
 
 ## Historique des versions
 
-| Version | Contenu |
-|---|---|
-| v1.4.1 | Support Git LFS, détection des pointeurs, CI avec `lfs: true` |
-| v1.4.0 | Index technique automatisé, CI GitHub Actions |
+| Version | Date | Contenu |
+|---|---|---|
+| v1.4.1 | 2026-12-15 | Git LFS, tests, CI renforcée, documentation |
+| v1.4.0 | 2026-12-08 | Index technique automatisé, CI GitHub Actions |
 
 Détails dans [CHANGELOG.md](./CHANGELOG.md).
 
