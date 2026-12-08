@@ -1,0 +1,34 @@
+This XML file does not appear to have any style information associated with it. The document tree is shown below.
+<metadata>
+<identifier>iOSObscura</identifier>
+<mediatype>software</mediatype>
+<collection>ipaarchive</collection>
+<collection>phonesoftware</collection>
+<description><div>Here's the current WIP IPA collection from the iPhoneOS Obscura archival project. The project aims to preserve older iOS apps and prevent them from being lost to time. Most of these apps are delisted from the App Store and no longer accessible for download, but not all. <br /></div><div><br /></div><div><b>Check IPAList.txt for a list of the IPAs in the archive and the folder they're located in. </b>A list of contributors is in "Project Contributors.txt"</div><div><br /></div><div><div><br /></div><b>The folder called "PossiblyBroken" is full of IPAs that may be broken or incomplete. </b>If something you've been looking for is in there, try installing it and maybe it'll work. None have been tested. If the app is broken, there is likely nothing you can do. They have been uploaded for preservation sake.</div><div><br /></div><div><br /></div><div>Every IPA has been <b>properly sorted by minimum iOS version</b>, but keep in mind there are duplicates of the same app versions. These were kept due to the files having different hashes. iOS 11 and above cannot install and use 32bit apps, so keep that in mind.</div><div><br /></div><div><br /></div><div><b>Most apps are properly decrypted, however not everything has been tested and some might be encrypted still.</b> There are just too many apps to test them all.</div><div><br /></div><div>If you find an IPA that's not properly decrypted and asks for an Apple ID prompt, please join our Discord and let us know which IPA it is. If the app is for iOS 6 and below, you can get it to work with the guide below.<br /></div><div><br /></div><div><br /></div><div><b><u>TLDR</u>: On iOS 6, you can fix apps that prompt you to login to an Apple ID if you follow what's said below.</b></div><div><br /></div><div>You can decrypt the Apple ID locked IPAs using an iOS 6 decryption bug that doesn't require you to have the original ID tied to the IPA. <br /></div><div><ol><li>Here's <a href="https://pastebin.com/raw/x1NMjQVE" rel="ugc nofollow">how </a>to perform the bug.</li><li>After skipping the Apple ID prompt, the app should work as usual until you reboot. Now you can use clutch and decrypt the app. Here's a <a href="https://www.reddit.com/r/LegacyJailbreak/wiki/guides/crackingapps/#wiki_ios_6-10_instructions" rel="ugc nofollow">guide </a>on how to dump the apps with clutch. Go to the iOS 6 section and follow that.</li><li>Once you've dumped the IPA, you can just delete the original app and install the new IPA you just dumped. It should work without requiring the Apple ID now.<br /></li></ol></div><div>This project has been worked on for about a year through using scraping scripts and manual scraping of many old forums and file hosts. As well as hundreds of user submissions through our Discord.</div><div><br />Massive thanks to r/LegacyJailbreak for helping with the project.<br /></div><div><br /></div><div><b>If you need help installing/dumping IPAs or want to contribute, <br /></b></div><div><b>Join our <a href="https://discord.gg/Y4WdVpZn9P" rel="ugc nofollow">Discord</a>!</b><br /></div></description>
+<scanner>Internet Archive HTML5 Uploader 1.6.4</scanner>
+<subject>IPA</subject>
+<subject>IPAs</subject>
+<subject>Apple</subject>
+<subject>iOS</subject>
+<subject>iPhoneOS</subject>
+<subject>iPhone</subject>
+<subject>iPad</subject>
+<subject>iPod</subject>
+<subject>iPhoneOSObscura</subject>
+<subject>Obscura</subject>
+<subject>iPhoneOS Obscura Project</subject>
+<subject>Software</subject>
+<subject>iOS Software</subject>
+<subject>Applications</subject>
+<subject>Mobile App</subject>
+<subject>Apps</subject>
+<subject>IPA Archive</subject>
+<subject>IPA Collection</subject>
+<subject>iTunes</subject>
+<subject>App Archive</subject>
+<title>17,000+ IPA Collection • iPhoneOS Obscura Project</title>
+<uploader>LegacyJailbreak@protonmail.com</uploader>
+<publicdate>2022-07-14 01:22:37</publicdate>
+<addeddate>2022-07-14 01:22:37</addeddate>
+<curation>[curator]validator@archive.org[/curator][date]20220714012256[/date][comment]checked for malware[/comment]</curation>
+</metadata>
