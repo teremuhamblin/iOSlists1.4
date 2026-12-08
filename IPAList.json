@@ -1,0 +1,83 @@
+import hashlib
+import json
+import plistlib
+import zipfile
+from datetime import date
+from pathlib import Path
+
+racine = Path(".")
+CHAMPS = ["CFBundleDisplayName", "CFBundleName", "CFBundleIdentifier",
+          "CFBundleShortVersionString", "CFBundleVersion", "MinimumOSVersion"]
+
+def sha256(chemin):
+    h = hashlib.sha256()
+    with open(chemin, "rb") as f:
+        for bloc in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloc)
+    return h.hexdigest()
+
+def lire_plist(chemin):
+    try:
+        with zipfile.ZipFile(chemin) as z:
+            noms = [n for n in z.namelist()
+                    if n.count("/") == 2 and n.startswith("Payload/")
+                    and n.endswith(".app/Info.plist")]
+            if not noms:
+                return None
+            return plistlib.loads(z.read(noms[0]))
+    except (zipfile.BadZipFile, plistlib.InvalidFileException, KeyError, OSError, ValueError):
+        return None
+
+def architecture(info):
+    caps = info.get("UIRequiredDeviceCapabilities", [])
+    caps = list(caps.keys()) if isinstance(caps, dict) else list(caps)
+    if "arm64" in caps:
+        return "64 bits"
+    if "armv7" in caps or "armv6" in caps:
+        return "32 bits"
+    return "?"
+
+def metadonnees(chemin):
+    info = lire_plist(chemin)
+    if info is None:
+        return {"nom": "?", "bundle_id": "?", "version": "?", "build": "?",
+                "ios_min": "?", "arch": "?", "plist_lisible": False}
+    return {
+        "nom": info.get("CFBundleDisplayName") or info.get("CFBundleName") or "?",
+        "bundle_id": info.get("CFBundleIdentifier", "?"),
+        "version": info.get("CFBundleShortVersionString") or info.get("CFBundleVersion", "?"),
+        "build": info.get("CFBundleVersion", "?"),
+        "ios_min": info.get("MinimumOSVersion", "?"),
+        "arch": architecture(info),
+        "plist_lisible": True,
+    }
+
+lignes = [
+    "iOSlists1.4 – IPAList.txt",
+    f"Généré le : {date.today()}",
+    "Format : Dossier | Fichier | Nom | Bundle ID | Version (build) | iOS min | Arch | Taille | SHA-256",
+    "=" * 70,
+]
+export, total, illisibles = [], 0, 0
+
+for dossier in sorted(p for p in racine.iterdir() if p.is_dir() and not p.name.startswith(".")):
+    ipas = sorted(dossier.rglob("*.ipa"))
+    if not ipas:
+        continue
+    lignes += ["", f"[{dossier.name}]"]
+    for ipa in ipas:
+        m = metadonnees(ipa)
+        h = sha256(ipa)
+        taille = ipa.stat().st_size
+        lignes.append(
+            f"{dossier.name} | {ipa.name} | {m['nom']} | {m['bundle_id']} | "
+            f"{m['version']} ({m['build']}) | {m['ios_min']} | {m['arch']} | {taille} | {h}"
+        )
+        export.append({"dossier": dossier.name, "fichier": ipa.name,
+                       "taille": taille, "sha256": h, **m})
+        total += 1
+        illisibles += not m["plist_lisible"]
+
+lignes += ["", "=" * 70, f"Total : {total} IPA ({illisibles} sans Info.plist lisible)"]
+Path("IPAList.txt").write_text("\n".join(lignes), encoding="utf-8")
+Path("IPAList.json").write_text(json.dumps(export, ensure_ascii=False, indent=2), encoding="utf-8")
