@@ -6,6 +6,7 @@ on:
     paths:
       - "**/*.ipa"
       - "make_ipalist.py"
+      - ".gitattributes"
       - ".github/workflows/ipalist.yml"
   workflow_dispatch:
   schedule:
@@ -15,18 +16,42 @@ permissions:
   contents: write
 
 concurrency:
-  group: ipalist
-  cancel-in-progress: true
+  group: ipalist-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-list:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Récupérer le dépôt
+      - name: Récupérer le dépôt (avec Git LFS)
         uses: actions/checkout@v4
         with:
-          lfs: true   # retirer si Git LFS n'est pas utilisé
+          lfs: true
+
+      - name: Vérifier les objets LFS
+        run: |
+          git lfs ls-files | head -n 20
+          git lfs fsck --pointers || echo "::warning::Anomalie détectée dans les pointeurs LFS"
+          manquants=$(git lfs ls-files | grep -c ' - ' || true)
+          if [ "$manquants" -gt 0 ]; then
+            echo "::warning::$manquants objet(s) LFS non téléchargé(s)"
+          fi
+
+      - name: Vérifier qu'aucune IPA n'est hors LFS
+        run: |
+          hors_lfs=$(comm -23 \
+            <(git ls-files '*.ipa' | sort) \
+            <(git lfs ls-files -n | sort))
+          if [ -n "$hors_lfs" ]; then
+            echo "::error::IPA versionnées hors LFS :"
+            echo "$hors_lfs"
+            exit 1
+          fi
+
+      - name: Synchroniser avec main
+        if: github.ref == 'refs/heads/main'
+        run: git pull --rebase origin main
 
       - name: Installer Python
         uses: actions/setup-python@v5
@@ -42,10 +67,11 @@ jobs:
             echo "## Résultat de l'indexation"
             echo
             echo '```'
-            tail -n 1 IPAList.txt
+            grep '^Total' IPAList.txt
             echo '```'
             echo
             echo "IPA chiffrées : $(wc -l < IPAEncrypted.txt)"
+            echo "Objets LFS suivis : $(git lfs ls-files | wc -l)"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publier les artefacts
@@ -58,14 +84,30 @@ jobs:
             IPAEncrypted.txt
           retention-days: 30
 
-      - name: Commit des listes mises à jour
+      - name: Commit et push des listes mises à jour
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add IPAList.txt IPAList.json IPAEncrypted.txt
+
           if git diff --cached --quiet; then
-            echo "Aucun changement."
-          else
-            git commit -m "chore: mise à jour automatique des listes [skip ci]"
-            git push
+            echo "Aucun changement à committer."
+            exit 0
           fi
+
+          git commit -m "chore: mise à jour automatique des listes [skip ci]"
+
+          for essai in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              echo "Push réussi (essai $essai)."
+              exit 0
+            fi
+            echo "::warning::Push échoué (essai $essai), nouvelle tentative..."
+            sleep $((essai * 5))
+          done
+
+          echo "::error::Impossible de pousser les listes après 3 essais."
+          exit 1
