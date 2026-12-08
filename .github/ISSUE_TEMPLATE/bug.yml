@@ -1,0 +1,32 @@
+name: Signaler un bug
+description: Erreur du script, de la CI ou de l'index
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+    validations:
+      required: true
+  - type: input
+    id: ipa
+    attributes:
+      label: IPA et dossier concernés
+      placeholder: iOS_6.0/NomApp_2.1.ipa
+  - type: textarea
+    id: sortie
+    attributes:
+      label: Sortie du script ou journal CI
+      render: text
+  - type: input
+    id: python
+    attributes:
+      label: Version de Python
+      placeholder: "3.12"
+  - type: checkboxes
+    id: verifs
+    attributes:
+      label: Vérifications
+      options:
+        - label: J'ai lancé `git lfs pull`
+        - label: J'ai utilisé la dernière version du script
