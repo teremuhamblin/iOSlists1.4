@@ -3,10 +3,18 @@
 > Index technique de la collection d'IPA du projet d'archivage **iPhoneOS Obscura**, avec génération automatisée des métadonnées.
 
 ![Statut](https://img.shields.io/badge/statut-WIP-orange)
-![Plateforme](https://img.shields.io/badge/plateforme-iOS%20legacy-blue)
+
+---
+
+![Plateforme](https://img.shields.io/badge/plateforme-iOS%20legacy-green)
 ![Python](https://img.shields.io/badge/python-3.12-green)
+
+---
+
 ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-lightgrey)
 ![Licence](https://img.shields.io/badge/licence-personnelle-lightgrey)
+
+---
 
 ## Sommaire
 
