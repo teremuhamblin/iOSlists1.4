@@ -1,5 +1,5 @@
 iOSlists1.4 v1.4.1 – IPAList.txt
-Généré le : 2026-12-08
+Généré le : 2026-12-15
 Format : Dossier | Fichier | Nom | Bundle ID | Version (build) | iOS min | Archs | iOS 11+ | Chiffrement | Taille | SHA-256
 ================================================================================
 
