@@ -1,12 +1,16 @@
 # iOSlists1.4
 * **v1.4.1**
 
+---
+
 [![Tests](https://github.com/teremuhamblin/iOSlists1.4/actions/workflows/tests.yml/badge.svg)](https://github.com/teremuhamblin/iOSlists1.4/actions/workflows/tests.yml)
 [![Générer IPAList](https://github.com/teremuhamblin/iOSlists1.4/actions/workflows/ipalist.yml/badge.svg)](https://github.com/teremuhamblin/iOSlists1.4/actions/workflows/ipalist.yml)
 
+---
+
 > Index technique de la collection d'IPA du projet **iPhoneOS Obscura**, avec génération automatisée des métadonnées.
 
-![Version](https://img.shields.io/badge/version-1.4.1-blue)
+![Version](https://img.shields.io/badge/version-1.4.1-orange)
 ![Statut](https://img.shields.io/badge/statut-WIP-orange)
 
 ---
